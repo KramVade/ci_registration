@@ -33,6 +33,12 @@ export default function LoginPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
+
+        if (!auth) {
+            setError("Authentication is unavailable. Check the Firebase configuration.");
+            return;
+        }
+
         setIsLoading(true);
 
         try {
@@ -100,7 +106,7 @@ export default function LoginPage() {
                                 />
                             </div>
                             {error && (
-                                <p className="text-sm text-red-500">
+                                <p className="text-sm text-destructive">
                                     {error}
                                 </p>
                             )}

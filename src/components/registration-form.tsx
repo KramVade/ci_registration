@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { registerForInstitute } from "@/app/actions";
+import { ATTENDANCE_COUNT_OPTIONS } from "@/lib/registration-options";
 
 const formSchema = z.object({
   pangalan: z.string().min(2, "Kinakailangan ang buong pangalan."),
@@ -48,7 +49,9 @@ const formSchema = z.object({
   }),
   posisyonIglesya: z.string().optional(),
   posisyonOrganisasyon: z.string().optional(),
-  ilangBeses: z.string().min(1, "Kinakailangan ang sagot kung ilang beses nang nakadalo."),
+  ilangBeses: z.enum(ATTENDANCE_COUNT_OPTIONS, {
+    required_error: "Kinakailangan ang sagot kung ilang beses nang nakadalo.",
+  }),
   mgaInaasahan: z.string().min(5, "Kinakailangan ang iyong mga inaasahan."),
   ambagCash: z.string().optional(),
   ambagRice: z.string().optional(),
@@ -81,7 +84,6 @@ export function RegistrationForm() {
       localChurch: "",
       posisyonIglesya: "",
       posisyonOrganisasyon: "",
-      ilangBeses: "",
       mgaInaasahan: "",
       ambagCash: "",
       ambagRice: "",
@@ -319,7 +321,7 @@ export function RegistrationForm() {
               <FormItem>
                 <FormLabel>Iglesya Lokal (Local Church)</FormLabel>
                 <FormControl>
-                  <Input placeholder="St. Luke UMC" {...field} />
+                  <Input placeholder="Name of your local church" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -403,12 +405,11 @@ export function RegistrationForm() {
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent position="popper" className="max-h-[300px]">
-                    <SelectItem value="Una">Una (1st time)</SelectItem>
-                    <SelectItem value="Pangalawa">Pangalawa (2nd time)</SelectItem>
-                    <SelectItem value="Pangatlo">Pangatlo (3rd time)</SelectItem>
-                    <SelectItem value="Pang-apat">Pang-apat (4th time)</SelectItem>
-                    <SelectItem value="Pang-lima">Pang-lima (5th time)</SelectItem>
-                    <SelectItem value="Pang-anim">Pang-anim pataas (6+ times)</SelectItem>
+                    {ATTENDANCE_COUNT_OPTIONS.map((count) => (
+                      <SelectItem key={count} value={count}>
+                        {count}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 <FormMessage />
@@ -559,13 +560,13 @@ export function RegistrationForm() {
           {isPending ? "Submitting..." : "Submit"}
         </Button>
 
-        <div className="mt-4 p-4 bg-gray-50 rounded-lg border">
-          <p className="text-sm text-gray-700 text-center">
+        <div className="mt-4 p-4 bg-muted rounded-lg border">
+          <p className="text-sm text-foreground text-center">
             By submitting your response to the registration, you agree to the{" "}
             <a 
               href="/terms" 
               target="_blank" 
-              className="text-blue-600 hover:text-blue-800 underline"
+              className="text-primary hover:text-primary/80 underline"
             >
               terms and conditions
             </a>
@@ -573,11 +574,11 @@ export function RegistrationForm() {
             <a 
               href="/privacy" 
               target="_blank" 
-              className="text-blue-600 hover:text-blue-800 underline"
+              className="text-primary hover:text-primary/80 underline"
             >
               privacy policy
             </a>
-            {" "}of the Christmas Institute 2025.
+            {" "}of the Christmas Institute 2026.
           </p>
         </div>
       </form>

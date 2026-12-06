@@ -4,6 +4,11 @@ import { z } from "zod";
 import { db } from "@/lib/firebase";
 import { collection, addDoc } from "firebase/firestore";
 import { cookies } from "next/headers";
+import {
+  getRegistrationCollectionName,
+  type RegistrationYear,
+} from "@/lib/registration-collections";
+import { ATTENDANCE_COUNT_OPTIONS } from "@/lib/registration-options";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address."),
@@ -26,7 +31,9 @@ const registrationSchema = z.object({
   kasapian: z.enum(["Baptized", "Professing"]),
   posisyonIglesya: z.string().optional(),
   posisyonOrganisasyon: z.string().optional(),
-  ilangBeses: z.string().min(1, "Kinakailangan ang sagot kung ilang beses nang nakadalo."),
+  ilangBeses: z.enum(ATTENDANCE_COUNT_OPTIONS, {
+    required_error: "Kinakailangan ang sagot kung ilang beses nang nakadalo.",
+  }),
   mgaInaasahan: z.string().min(5, "Kinakailangan ang iyong mga inaasahan."),
   ambagCash: z.string().optional(),
   ambagRice: z.string().optional(),
@@ -136,7 +143,10 @@ export async function registerForInstitute(
   }
 
   try {
-    const docRef = await addDoc(collection(db, "registrations"), validatedFields.data);
+    const docRef = await addDoc(
+      collection(db, getRegistrationCollectionName("2026")),
+      validatedFields.data
+    );
     console.log("Document written with ID: ", docRef.id);
     return {
       message: `Tagumpay! Maligayang pagdating, ${validatedFields.data.palayaw}!`,
@@ -158,6 +168,7 @@ type UpdateState = {
 };
 
 export async function updateRegistration(
+  year: RegistrationYear,
   id: string,
   prevState: UpdateState | null,
   formData: FormData
@@ -183,7 +194,10 @@ export async function updateRegistration(
 
   try {
     const { doc, updateDoc } = await import("firebase/firestore");
-    await updateDoc(doc(db, "registrations", id), validatedFields.data);
+    await updateDoc(
+      doc(db, getRegistrationCollectionName(year), id),
+      validatedFields.data
+    );
     return {
       success: true,
       message: "Registration updated successfully!",
@@ -196,10 +210,13 @@ export async function updateRegistration(
   }
 }
 
-export async function deleteRegistration(id: string): Promise<{ success: boolean; message: string }> {
+export async function deleteRegistration(
+  year: RegistrationYear,
+  id: string
+): Promise<{ success: boolean; message: string }> {
   try {
     const { doc, deleteDoc } = await import("firebase/firestore");
-    await deleteDoc(doc(db, "registrations", id));
+    await deleteDoc(doc(db, getRegistrationCollectionName(year), id));
     return {
       success: true,
       message: "Registration deleted successfully!",

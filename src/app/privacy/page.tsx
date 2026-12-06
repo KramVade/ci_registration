@@ -1,8 +1,8 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy - Christmas Institute 2025",
-  description: "Privacy Policy for Christmas Institute 2025 Registration",
+  title: "Privacy Policy - Christmas Institute 2026",
+  description: "Privacy Policy for Christmas Institute 2026 Registration",
 };
 
 export default function PrivacyPage() {
@@ -10,7 +10,7 @@ export default function PrivacyPage() {
     <div className="container mx-auto px-4 py-8 max-w-4xl">
       <div className="prose prose-lg max-w-none">
         <h1 className="text-3xl font-bold mb-8">Privacy Policy</h1>
-        <p className="text-sm text-gray-600 mb-8">
+        <p className="text-sm text-muted-foreground mb-8">
           Last updated: December 23, 2024
         </p>
 
@@ -18,7 +18,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-2xl font-semibold mb-4">1. Introduction</h2>
             <p>
-              This Privacy Policy describes how the Christmas Institute (CI) 2025 Registration System 
+              This Privacy Policy describes how the Christmas Institute (CI) 2026 Registration System
               collects, uses, and protects your personal information when you register for our event. 
               We are committed to protecting your privacy and ensuring the security of your personal data.
             </p>
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-2xl font-semibold mb-4">2. Information We Collect</h2>
             <h3 className="text-xl font-medium mb-2">2.1 Personal Information</h3>
-            <p>When you register for CI 2025, we collect:</p>
+            <p>When you register for CI 2026, we collect:</p>
             <ul className="list-disc pl-6 space-y-2">
               <li><strong>Identity Information:</strong> Full name, nickname, date of birth, age, gender</li>
               <li><strong>Contact Information:</strong> Address, phone number, email address (optional)</li>
@@ -85,7 +85,7 @@ export default function PrivacyPage() {
             <h3 className="text-xl font-medium mb-2">5.1 Internal Sharing</h3>
             <p>Your information may be shared with:</p>
             <ul className="list-disc pl-6 space-y-2">
-              <li>CI 2025 organizing committee members</li>
+              <li>CI 2026 organizing committee members</li>
               <li>Authorized event staff and volunteers</li>
               <li>Local church leaders involved in event coordination</li>
             </ul>
@@ -111,7 +111,7 @@ export default function PrivacyPage() {
               <li><strong>Withdrawal:</strong> Withdraw consent for data processing</li>
             </ul>
             <p className="mt-4">
-              To exercise these rights, please contact the CI 2025 organizers. Note that some requests 
+              To exercise these rights, please contact the CI 2026 organizers. Note that some requests
               may affect your ability to participate in the event.
             </p>
           </section>
@@ -166,15 +166,15 @@ export default function PrivacyPage() {
             <h2 className="text-2xl font-semibold mb-4">12. Contact Us</h2>
             <p>
               If you have questions about this Privacy Policy or how we handle your personal information, 
-              please contact the CI 2025 organizing committee through the official event communication channels.
+              please contact the CI 2026 organizing committee through the official event communication channels.
             </p>
           </section>
         </div>
 
-        <div className="mt-12 p-6 bg-blue-50 rounded-lg">
-          <p className="text-sm text-blue-800">
+        <div className="mt-12 p-6 bg-primary/10 rounded-lg">
+          <p className="text-sm text-foreground">
             <strong>Your Privacy Matters:</strong> We are committed to protecting your personal information 
-            and using it only to enhance your Christmas Institute 2025 experience. If you have any concerns 
+            and using it only to enhance your Christmas Institute 2026 experience. If you have any concerns
             about your privacy, please don't hesitate to contact us.
           </p>
         </div>

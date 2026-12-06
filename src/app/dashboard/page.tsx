@@ -2,14 +2,19 @@
 
 import { useAuth } from "@/lib/auth-context";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { collection, getDocs, query, orderBy, doc, updateDoc, deleteDoc, limit, startAfter, QueryDocumentSnapshot, DocumentData, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import {
+  getRegistrationCollectionName,
+  type RegistrationYear,
+} from "@/lib/registration-collections";
 import { EditRegistrationDialog } from "@/components/edit-registration-dialog";
-import { Pencil, Trash2, Eye, Download, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { Pencil, Trash2, Eye, Download, ChevronLeft, ChevronRight, Search, X, Users, Layers } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -65,9 +70,11 @@ type Registration = {
 };
 
 export default function DashboardPage() {
-  const { user, loading, logout } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+  const [selectedYear, setSelectedYear] = useState<RegistrationYear>("2026");
+  const registrationCollectionName = getRegistrationCollectionName(selectedYear);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [allRegistrations, setAllRegistrations] = useState<Registration[]>([]);
   const [loadingData, setLoadingData] = useState(true);
@@ -102,7 +109,7 @@ export default function DashboardPage() {
         fetchRegistrations();
       }
     }
-  }, [user, currentPage, itemsPerPage]);
+  }, [user, currentPage, itemsPerPage, selectedYear]);
 
   useEffect(() => {
     if (searchTerm.trim()) {
@@ -115,11 +122,11 @@ export default function DashboardPage() {
         fetchRegistrations();
       }
     }
-  }, [searchTerm, searchField]);
+  }, [searchTerm, searchField, selectedYear]);
 
   const fetchTotalCount = async () => {
     try {
-      const q = query(collection(db, "registrations"));
+      const q = query(collection(db, registrationCollectionName));
       const querySnapshot = await getDocs(q);
       setTotalItems(querySnapshot.size);
       
@@ -142,14 +149,14 @@ export default function DashboardPage() {
       if (direction === 'first' || currentPage === 1) {
         // First page
         q = query(
-          collection(db, "registrations"), 
+          collection(db, registrationCollectionName),
           orderBy("pangalan"), 
           limit(itemsPerPage)
         );
       } else if (direction === 'next' && lastVisible) {
         // Next page
         q = query(
-          collection(db, "registrations"), 
+          collection(db, registrationCollectionName),
           orderBy("pangalan"), 
           startAfter(lastVisible),
           limit(itemsPerPage)
@@ -159,7 +166,7 @@ export default function DashboardPage() {
         const prevSnapshot = pageSnapshots.get(currentPage - 1);
         if (prevSnapshot) {
           q = query(
-            collection(db, "registrations"), 
+            collection(db, registrationCollectionName),
             orderBy("pangalan"), 
             startAfter(prevSnapshot),
             limit(itemsPerPage)
@@ -167,7 +174,7 @@ export default function DashboardPage() {
         } else {
           // Fallback to first page
           q = query(
-            collection(db, "registrations"), 
+            collection(db, registrationCollectionName),
             orderBy("pangalan"), 
             limit(itemsPerPage)
           );
@@ -206,7 +213,7 @@ export default function DashboardPage() {
 
   const handleSaveEdit = async (id: string, data: Omit<Registration, "id">) => {
     try {
-      await updateDoc(doc(db, "registrations", id), data);
+      await updateDoc(doc(db, registrationCollectionName, id), data);
       toast({
         title: "Success",
         description: "Registration updated successfully!",
@@ -225,7 +232,7 @@ export default function DashboardPage() {
 
   const handleDelete = async (id: string) => {
     try {
-      await deleteDoc(doc(db, "registrations", id));
+      await deleteDoc(doc(db, registrationCollectionName, id));
       toast({
         title: "Success",
         description: "Registration deleted successfully!",
@@ -254,7 +261,10 @@ export default function DashboardPage() {
   const handleTogglePayment = async (id: string, currentStatus?: string) => {
     try {
       const newStatus = currentStatus === "paid" ? "unpaid" : "paid";
-      await updateDoc(doc(db, "registrations", id), { paymentStatus: newStatus });
+      await updateDoc(
+        doc(db, registrationCollectionName, id),
+        { paymentStatus: newStatus }
+      );
       toast({
         title: "Success",
         description: `Payment status updated to ${newStatus}!`,
@@ -293,6 +303,23 @@ export default function DashboardPage() {
     setItemsPerPage(parseInt(newItemsPerPage));
     setCurrentPage(1);
     setPageSnapshots(new Map());
+  };
+
+  const handleRegistrationYearChange = (year: string) => {
+    if (year !== "2025" && year !== "2026") return;
+
+    setSelectedYear(year);
+    setCurrentPage(1);
+    setPageSnapshots(new Map());
+    setLastVisible(null);
+    setFirstVisible(null);
+    setSearchTerm("");
+    setIsSearching(false);
+    setFilteredRegistrations([]);
+    setRegistrations([]);
+    setAllRegistrations([]);
+    setTotalItems(0);
+    setLoadingData(true);
   };
 
   const handleSearch = async () => {
@@ -430,7 +457,10 @@ export default function DashboardPage() {
     const link = document.createElement("a");
     const url = URL.createObjectURL(blob);
     link.setAttribute("href", url);
-    link.setAttribute("download", `registrations_${new Date().toISOString().split("T")[0]}.csv`);
+    link.setAttribute(
+      "download",
+      `registrations_${selectedYear}_${new Date().toISOString().split("T")[0]}.csv`
+    );
     link.style.visibility = "hidden";
     document.body.appendChild(link);
     link.click();
@@ -475,13 +505,22 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-bold">Officer Dashboard</h1>
           <p className="text-muted-foreground">Welcome, {user.email}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link href={`/dashboard/families?year=${selectedYear}`}>
+              <Users className="h-4 w-4 mr-2" />
+              Create Families
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href={`/dashboard/levels?year=${selectedYear}`}>
+              <Layers className="h-4 w-4 mr-2" />
+              Create Levels
+            </Link>
+          </Button>
           <Button onClick={exportToCSV} variant="outline">
             <Download className="h-4 w-4 mr-2" />
             Export to CSV
-          </Button>
-          <Button onClick={logout} variant="outline">
-            Logout
           </Button>
         </div>
       </div>
@@ -500,7 +539,7 @@ export default function DashboardPage() {
             <CardTitle className="text-sm font-medium">Paid</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">
+            <div className="text-2xl font-bold text-primary">
               {allRegistrations.filter(r => r.paymentStatus === "paid").length}
             </div>
           </CardContent>
@@ -530,26 +569,40 @@ export default function DashboardPage() {
       <Card>
         <CardHeader>
           <div className="flex flex-col gap-4">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
               <div>
                 <CardTitle>Registrations</CardTitle>
                 <CardDescription>
-                  List of all registered participants for Christmas Institute 2025
+                  List of all registered participants for Christmas Institute {selectedYear}
                 </CardDescription>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">Items per page:</span>
-                <Select value={itemsPerPage.toString()} onValueChange={handleItemsPerPageChange}>
-                  <SelectTrigger className="w-20">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="5">5</SelectItem>
-                    <SelectItem value="10">10</SelectItem>
-                    <SelectItem value="20">20</SelectItem>
-                    <SelectItem value="50">50</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-muted-foreground">Event year:</span>
+                  <Select value={selectedYear} onValueChange={handleRegistrationYearChange}>
+                    <SelectTrigger className="w-36">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="2025">2025 (Archive)</SelectItem>
+                      <SelectItem value="2026">2026</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-muted-foreground">Items per page:</span>
+                  <Select value={itemsPerPage.toString()} onValueChange={handleItemsPerPageChange}>
+                    <SelectTrigger className="w-20">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="5">5</SelectItem>
+                      <SelectItem value="10">10</SelectItem>
+                      <SelectItem value="20">20</SelectItem>
+                      <SelectItem value="50">50</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </div>
             
@@ -648,8 +701,8 @@ export default function DashboardPage() {
                         <td className="p-2">
                           <span className={`px-2 py-1 rounded text-xs ${
                             reg.kasapian === "Baptized" 
-                              ? "bg-green-100 text-green-800" 
-                              : "bg-blue-100 text-blue-800"
+                              ? "bg-primary/10 text-primary"
+                              : "bg-secondary text-secondary-foreground"
                           }`}>
                             {reg.kasapian}
                           </span>
@@ -658,7 +711,6 @@ export default function DashboardPage() {
                           <Button
                             size="sm"
                             variant={reg.paymentStatus === "paid" ? "default" : "outline"}
-                            className={reg.paymentStatus === "paid" ? "bg-green-600 hover:bg-green-700" : ""}
                             onClick={() => handleTogglePayment(reg.id, reg.paymentStatus)}
                           >
                             {reg.paymentStatus === "paid" ? "Paid" : "Unpaid"}
@@ -836,8 +888,8 @@ export default function DashboardPage() {
                     <span className="font-medium">Payment Status:</span>{" "}
                     <span className={`px-2 py-1 rounded text-xs ${
                       viewingRegistration.paymentStatus === "paid"
-                        ? "bg-green-100 text-green-800"
-                        : "bg-yellow-100 text-yellow-800"
+                        ? "bg-primary/10 text-primary"
+                        : "bg-accent/20 text-accent-foreground"
                     }`}>
                       {viewingRegistration.paymentStatus === "paid" ? "Paid" : "Unpaid"}
                     </span>

@@ -15,6 +15,14 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ATTENDANCE_COUNT_OPTIONS } from "@/lib/registration-options";
 
 type Registration = {
   id: string;
@@ -327,12 +335,27 @@ export function EditRegistrationDialog({
               
               <div className="grid gap-2">
                 <Label htmlFor="ilangBeses">Ilang beses nang dumadalo sa gawaing ito?</Label>
-                <Input
-                  id="ilangBeses"
+                <Select
                   value={formData.ilangBeses}
-                  onChange={(e) => setFormData({ ...formData, ilangBeses: e.target.value })}
-                  required
-                />
+                  onValueChange={(value) => setFormData({ ...formData, ilangBeses: value })}
+                >
+                  <SelectTrigger id="ilangBeses">
+                    <SelectValue placeholder="Pumili ng bilang" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {formData.ilangBeses &&
+                      !ATTENDANCE_COUNT_OPTIONS.some((count) => count === formData.ilangBeses) && (
+                        <SelectItem value={formData.ilangBeses}>
+                          {formData.ilangBeses} (existing value)
+                        </SelectItem>
+                      )}
+                    {ATTENDANCE_COUNT_OPTIONS.map((count) => (
+                      <SelectItem key={count} value={count}>
+                        {count}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="grid gap-2">

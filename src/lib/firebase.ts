@@ -37,13 +37,18 @@ let storage: any = null;
 if (isConfigValid) {
   try {
     app = initializeApp(firebaseConfig);
-    
-    // Initialize Analytics only on client side
-    analytics = typeof window !== 'undefined' ? getAnalytics(app) : null;
-    
+
     auth = getAuth(app);
     db = getFirestore(app);
     storage = getStorage(app);
+
+    if (typeof window !== 'undefined') {
+      try {
+        analytics = getAnalytics(app);
+      } catch (error) {
+        console.warn('Firebase Analytics initialization failed:', error);
+      }
+    }
   } catch (error) {
     console.error('Firebase initialization error:', error);
   }

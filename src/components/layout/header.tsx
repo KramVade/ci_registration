@@ -6,13 +6,13 @@ import Image from "next/image";
 
 import logo from "@/images/logo.png";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/lib/auth-context";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "#rules", label: "Rules" },
-  { href: "#register", label: "Register" },
+  { href: "/rules", label: "Rules" },
+  { href: "/register", label: "Register" },
 ];
 
 export function Header() {
@@ -35,7 +35,7 @@ export function Header() {
               United Methodist Youth Fellowship
             </span>
             <span className="text-xs md:text-sm text-muted-foreground font-medium">
-              Christmas Institute 2025
+              Christmas Institute 2026
             </span>
           </div>
         </Link>
@@ -74,6 +74,7 @@ export function Header() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-[280px]">
+                <SheetTitle className="sr-only">Mobile navigation menu</SheetTitle>
                 <div className="flex flex-col h-full pt-8">
                   <Link
                     href="/"
@@ -85,7 +86,7 @@ export function Header() {
                         Christmas Institute
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        BANYUHAY 2025
+                        SALIGAN 2026
                       </span>
                     </div>
                   </Link>

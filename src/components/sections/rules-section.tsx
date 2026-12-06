@@ -14,7 +14,7 @@ const rules = [
       'Gusto mo lumabas ng premises? Magpaalam muna sa worker/officer. Hindi to "escape room," bes — safety first! At syempre, bawal mag-solo. Group tayo lagi.',
   },
   {
-    icon: <Heart className="h-5 w-5 mr-3 text-red-500" />,
+    icon: <Heart className="h-5 w-5 mr-3 text-destructive" />,
     title: '2. "Respect is the Best Outfit"',
     content:
       "Lahat dito — workers, officers, campers — trato natin with respect. Walang attitude, walang bullying, walang power tripping. Tayo-tayo rin ang magkakasama 'til the end!",
@@ -44,13 +44,13 @@ const rules = [
       "Curfew ≠ killjoy. Curfew = we care about your safety. Lights out means pahinga. Bukod sa schedule, kailangan mo rin ng reset!",
   },
   {
-    icon: <Smile className="h-5 w-5 mr-3 text-yellow-500" />,
+    icon: <Smile className="h-5 w-5 mr-3 text-accent" />,
     title: '7. "Good Vibes, Godly Vibes"',
     content:
       "No foul words. No rude jokes. No romantic scenes na pang-K-drama. No bullying. Keep it wholesome, honest, and Christ-like. 🌤️",
   },
   {
-    icon: <ShieldAlert className="h-5 w-5 mr-3 text-red-500" />,
+    icon: <ShieldAlert className="h-5 w-5 mr-3 text-destructive" />,
     title: '8. "Bawal ang… You Know."',
     content:
       "Short version: No alcohol, no vape/cigarette, no drugs, no weapons, no nonsense. Long version: Basta kung bawal sa bahay at bawal sa church, bawal din dito.",
@@ -71,7 +71,7 @@ const rules = [
 
 export function RulesSection() {
   return (
-    <section id="rules" className="w-full py-12 md:py-24 lg:py-32 bg-gradient-to-b from-white/50 via-background to-background">
+    <section id="rules" className="w-full py-12 md:py-24 lg:py-32 bg-gradient-to-b from-background/50 via-background to-background">
       <div className="container px-4 md:px-6">
         {/* Know Before You Go Section */}
         <div className="mx-auto max-w-6xl mb-16">
@@ -80,7 +80,7 @@ export function RulesSection() {
                Know Before You Go 
             </h2>
             <p className="text-lg md:text-xl text-muted-foreground">
-              Everything you need to know about Christmas Institute 2025
+              Everything you need to know about Christmas Institute 2026
             </p>
           </div>
 
@@ -92,9 +92,8 @@ export function RulesSection() {
                 <h3 className="font-semibold text-lg">What</h3>
               </div>
               <p className="text-sm text-muted-foreground mb-2">Event:</p>
-              <p className="font-medium">Christmas Institute 2025</p>
-              <p className="text-accent font-semibold mt-2">BANYUHAY</p>
-              <p className="text-xs text-muted-foreground italic">Bagong Anyo ng Buhay</p>
+              <p className="font-medium">Christmas Institute 2026</p>
+              <p className="text-accent font-semibold mt-2">SALIGAN</p>
             </div>
 
             {/* When */}
@@ -105,26 +104,26 @@ export function RulesSection() {
               </div>
               <p className="text-sm text-muted-foreground mb-2">Dates:</p>
               <p className="font-medium">December 26-30</p>
-              <p className="font-medium">2025</p>
+              <p className="font-medium">2026</p>
               <p className="text-xs text-muted-foreground mt-2">5 days of transformation</p>
             </div>
 
             {/* Where */}
             <div className="bg-card rounded-lg p-6 shadow-sm border">
               <div className="flex items-center mb-4">
-                <MapPinIcon className="h-6 w-6 text-red-500 mr-3" />
+                <MapPinIcon className="h-6 w-6 text-destructive mr-3" />
                 <h3 className="font-semibold text-lg">Where</h3>
               </div>
               <p className="text-sm text-muted-foreground mb-2">Venue:</p>
-              <p className="font-medium text-sm leading-tight">St. Luke United Methodist Church</p>
-              <p className="text-xs text-muted-foreground mt-1">San Mariano, Roxas</p>
+              <p className="font-medium text-sm leading-tight">Dangay 3000 United Methodist Church</p>
+              <p className="text-xs text-muted-foreground mt-1">Dangay, Roxas</p>
               <p className="text-xs text-muted-foreground">Oriental Mindoro</p>
             </div>
 
             {/* What to Bring */}
             <div className="bg-card rounded-lg p-6 shadow-sm border">
               <div className="flex items-center mb-4">
-                <Backpack className="h-6 w-6 text-green-600 mr-3" />
+                <Backpack className="h-6 w-6 text-primary mr-3" />
                 <h3 className="font-semibold text-lg">What to Bring</h3>
               </div>
               <div className="space-y-1 text-sm">
