@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { registerForInstitute } from "@/app/actions";
-import { ATTENDANCE_COUNT_OPTIONS } from "@/lib/registration-options";
+import { ATTENDANCE_COUNT_OPTIONS, CHURCH_OPTIONS } from "@/lib/registration-options";
 
 const formSchema = z.object({
   pangalan: z.string().min(2, "Kinakailangan ang buong pangalan."),
@@ -53,13 +53,6 @@ const formSchema = z.object({
     required_error: "Kinakailangan ang sagot kung ilang beses nang nakadalo.",
   }),
   mgaInaasahan: z.string().min(5, "Kinakailangan ang iyong mga inaasahan."),
-  ambagCash: z.string().optional(),
-  ambagRice: z.string().optional(),
-  ambagInKinds: z.string().optional(),
-  plato: z.boolean().default(false),
-  kutsara: z.boolean().default(false),
-  baso: z.boolean().default(false),
-  beddings: z.boolean().default(false),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -85,13 +78,6 @@ export function RegistrationForm() {
       posisyonIglesya: "",
       posisyonOrganisasyon: "",
       mgaInaasahan: "",
-      ambagCash: "",
-      ambagRice: "",
-      ambagInKinds: "",
-      plato: false,
-      kutsara: false,
-      baso: false,
-      beddings: false,
     },
   });
 
@@ -320,9 +306,20 @@ export function RegistrationForm() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Iglesya Lokal (Local Church)</FormLabel>
-                <FormControl>
-                  <Input placeholder="Name of your local church" {...field} />
-                </FormControl>
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <FormControl>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Pumili ng lokal na simbahan" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent position="popper" className="max-h-[300px]">
+                    {CHURCH_OPTIONS.map((church) => (
+                      <SelectItem key={church} value={church}>
+                        {church}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )}
@@ -433,127 +430,6 @@ export function RegistrationForm() {
               </FormItem>
             )}
           />
-        </div>
-
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold">Ambag sa Gawain (Contribution)</h3>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <FormField
-              control={form.control}
-              name="ambagCash"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Registration Fee (in PHP)</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="0" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="ambagRice"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Rice (kilos)</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="0" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="ambagInKinds"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>In-Kinds (optional)</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Pera/Pagkain/Gamit" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold">Mga Gamit na Dala (Items to Bring)</h3>
-          
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <FormField
-              control={form.control}
-              name="plato"
-              render={({ field }) => (
-                <FormItem className="flex items-center space-x-2 space-y-0">
-                  <FormControl>
-                    <input
-                      type="checkbox"
-                      checked={field.value}
-                      onChange={field.onChange}
-                      className="h-4 w-4"
-                    />
-                  </FormControl>
-                  <FormLabel className="font-normal">Plato</FormLabel>
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="kutsara"
-              render={({ field }) => (
-                <FormItem className="flex items-center space-x-2 space-y-0">
-                  <FormControl>
-                    <input
-                      type="checkbox"
-                      checked={field.value}
-                      onChange={field.onChange}
-                      className="h-4 w-4"
-                    />
-                  </FormControl>
-                  <FormLabel className="font-normal">Kutsara</FormLabel>
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="baso"
-              render={({ field }) => (
-                <FormItem className="flex items-center space-x-2 space-y-0">
-                  <FormControl>
-                    <input
-                      type="checkbox"
-                      checked={field.value}
-                      onChange={field.onChange}
-                      className="h-4 w-4"
-                    />
-                  </FormControl>
-                  <FormLabel className="font-normal">Baso</FormLabel>
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="beddings"
-              render={({ field }) => (
-                <FormItem className="flex items-center space-x-2 space-y-0">
-                  <FormControl>
-                    <input
-                      type="checkbox"
-                      checked={field.value}
-                      onChange={field.onChange}
-                      className="h-4 w-4"
-                    />
-                  </FormControl>
-                  <FormLabel className="font-normal">Beddings</FormLabel>
-                </FormItem>
-              )}
-            />
-          </div>
         </div>
 
         <Button type="submit" className="w-full" disabled={isPending}>

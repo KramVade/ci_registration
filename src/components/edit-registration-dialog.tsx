@@ -14,7 +14,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -22,12 +21,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ATTENDANCE_COUNT_OPTIONS } from "@/lib/registration-options";
+import { ATTENDANCE_COUNT_OPTIONS, CHURCH_OPTIONS } from "@/lib/registration-options";
 
 type Registration = {
   id: string;
   pangalan: string;
-  email: string;
+  email?: string;
   palayaw: string;
   kaarawan: string;
   edad: string;
@@ -43,13 +42,6 @@ type Registration = {
   posisyonOrganisasyon?: string;
   ilangBeses: string;
   mgaInaasahan: string;
-  ambagCash?: string;
-  ambagRice?: string;
-  ambagInKinds?: string;
-  plato?: string;
-  kutsara?: string;
-  baso?: string;
-  beddings?: string;
 };
 
 type EditRegistrationDialogProps = {
@@ -83,13 +75,6 @@ export function EditRegistrationDialog({
     posisyonOrganisasyon: "",
     ilangBeses: "",
     mgaInaasahan: "",
-    ambagCash: "",
-    ambagRice: "",
-    ambagInKinds: "",
-    plato: "",
-    kutsara: "",
-    baso: "",
-    beddings: "",
   });
   const [isSaving, setIsSaving] = useState(false);
 
@@ -97,7 +82,7 @@ export function EditRegistrationDialog({
     if (registration) {
       setFormData({
         pangalan: registration.pangalan,
-        email: registration.email,
+        email: registration.email || "",
         palayaw: registration.palayaw,
         kaarawan: registration.kaarawan,
         edad: registration.edad,
@@ -113,13 +98,6 @@ export function EditRegistrationDialog({
         posisyonOrganisasyon: registration.posisyonOrganisasyon,
         ilangBeses: registration.ilangBeses,
         mgaInaasahan: registration.mgaInaasahan,
-        ambagCash: registration.ambagCash,
-        ambagRice: registration.ambagRice,
-        ambagInKinds: registration.ambagInKinds,
-        plato: registration.plato,
-        kutsara: registration.kutsara,
-        baso: registration.baso,
-        beddings: registration.beddings,
       });
     }
   }, [registration]);
@@ -171,7 +149,6 @@ export function EditRegistrationDialog({
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  required
                 />
               </div>
 
@@ -284,12 +261,27 @@ export function EditRegistrationDialog({
               
               <div className="grid gap-2">
                 <Label htmlFor="localChurch">Iglesya Lokal (Local Church)</Label>
-                <Input
-                  id="localChurch"
+                <Select
                   value={formData.localChurch}
-                  onChange={(e) => setFormData({ ...formData, localChurch: e.target.value })}
-                  required
-                />
+                  onValueChange={(value) => setFormData({ ...formData, localChurch: value })}
+                >
+                  <SelectTrigger id="localChurch">
+                    <SelectValue placeholder="Pumili ng lokal na simbahan" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {formData.localChurch &&
+                      !CHURCH_OPTIONS.some((church) => church === formData.localChurch) && (
+                        <SelectItem value={formData.localChurch}>
+                          {formData.localChurch} (existing value)
+                        </SelectItem>
+                      )}
+                    {CHURCH_OPTIONS.map((church) => (
+                      <SelectItem key={church} value={church}>
+                        {church}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="grid gap-2">
@@ -369,87 +361,6 @@ export function EditRegistrationDialog({
               </div>
             </div>
 
-            {/* Ambag */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Ambag sa Gawain</h3>
-              
-              <div className="grid grid-cols-3 gap-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="ambagCash">Cash (PHP)</Label>
-                  <Input
-                    id="ambagCash"
-                    type="number"
-                    value={formData.ambagCash || ""}
-                    onChange={(e) => setFormData({ ...formData, ambagCash: e.target.value })}
-                  />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="ambagRice">Rice (kilos)</Label>
-                  <Input
-                    id="ambagRice"
-                    type="number"
-                    value={formData.ambagRice || ""}
-                    onChange={(e) => setFormData({ ...formData, ambagRice: e.target.value })}
-                  />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="ambagInKinds">In-Kinds</Label>
-                  <Input
-                    id="ambagInKinds"
-                    value={formData.ambagInKinds || ""}
-                    onChange={(e) => setFormData({ ...formData, ambagInKinds: e.target.value })}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Mga Gamit */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Mga Gamit na Dala</h3>
-              
-              <div className="grid grid-cols-4 gap-4">
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="plato"
-                    checked={formData.plato === "true"}
-                    onCheckedChange={(checked) => 
-                      setFormData({ ...formData, plato: checked ? "true" : "false" })
-                    }
-                  />
-                  <Label htmlFor="plato">Plato</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="kutsara"
-                    checked={formData.kutsara === "true"}
-                    onCheckedChange={(checked) => 
-                      setFormData({ ...formData, kutsara: checked ? "true" : "false" })
-                    }
-                  />
-                  <Label htmlFor="kutsara">Kutsara</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="baso"
-                    checked={formData.baso === "true"}
-                    onCheckedChange={(checked) => 
-                      setFormData({ ...formData, baso: checked ? "true" : "false" })
-                    }
-                  />
-                  <Label htmlFor="baso">Baso</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="beddings"
-                    checked={formData.beddings === "true"}
-                    onCheckedChange={(checked) => 
-                      setFormData({ ...formData, beddings: checked ? "true" : "false" })
-                    }
-                  />
-                  <Label htmlFor="beddings">Beddings</Label>
-                </div>
-              </div>
-            </div>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

@@ -14,7 +14,7 @@ import {
   type RegistrationYear,
 } from "@/lib/registration-collections";
 import { EditRegistrationDialog } from "@/components/edit-registration-dialog";
-import { Pencil, Trash2, Eye, Download, ChevronLeft, ChevronRight, Search, X, Users, Layers } from "lucide-react";
+import { Pencil, Trash2, Eye, Download, ChevronLeft, ChevronRight, Search, X, Users, Layers, Coins } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -43,7 +43,7 @@ import { useToast } from "@/hooks/use-toast";
 type Registration = {
   id: string;
   pangalan: string;
-  email: string;
+  email?: string;
   palayaw: string;
   kaarawan: string;
   edad: string;
@@ -59,14 +59,12 @@ type Registration = {
   posisyonOrganisasyon?: string;
   ilangBeses: string;
   mgaInaasahan: string;
-  ambagCash?: string;
   ambagRice?: string;
   ambagInKinds?: string;
   plato?: string;
   kutsara?: string;
   baso?: string;
   beddings?: string;
-  paymentStatus?: string;
 };
 
 export default function DashboardPage() {
@@ -74,6 +72,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [selectedYear, setSelectedYear] = useState<RegistrationYear>("2026");
+  const [yearInitialized, setYearInitialized] = useState(false);
   const registrationCollectionName = getRegistrationCollectionName(selectedYear);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [allRegistrations, setAllRegistrations] = useState<Registration[]>([]);
@@ -97,19 +96,27 @@ export default function DashboardPage() {
   const [isSearching, setIsSearching] = useState(false);
 
   useEffect(() => {
+    const requestedYear = new URLSearchParams(window.location.search).get("year");
+    if (requestedYear === "2025" || requestedYear === "2026") {
+      setSelectedYear(requestedYear);
+    }
+    setYearInitialized(true);
+  }, []);
+
+  useEffect(() => {
     if (!loading && !user) {
       router.push("/login");
     }
   }, [user, loading, router]);
 
   useEffect(() => {
-    if (user) {
+    if (user && yearInitialized) {
       fetchTotalCount();
       if (!isSearching) {
         fetchRegistrations();
       }
     }
-  }, [user, currentPage, itemsPerPage, selectedYear]);
+  }, [user, currentPage, itemsPerPage, selectedYear, yearInitialized]);
 
   useEffect(() => {
     if (searchTerm.trim()) {
@@ -118,11 +125,11 @@ export default function DashboardPage() {
       setIsSearching(false);
       setFilteredRegistrations([]);
       setCurrentPage(1);
-      if (user) {
+      if (user && yearInitialized) {
         fetchRegistrations();
       }
     }
-  }, [searchTerm, searchField, selectedYear]);
+  }, [searchTerm, searchField, selectedYear, user, yearInitialized]);
 
   const fetchTotalCount = async () => {
     try {
@@ -258,29 +265,6 @@ export default function DashboardPage() {
     }
   };
 
-  const handleTogglePayment = async (id: string, currentStatus?: string) => {
-    try {
-      const newStatus = currentStatus === "paid" ? "unpaid" : "paid";
-      await updateDoc(
-        doc(db, registrationCollectionName, id),
-        { paymentStatus: newStatus }
-      );
-      toast({
-        title: "Success",
-        description: `Payment status updated to ${newStatus}!`,
-      });
-      fetchTotalCount();
-      fetchRegistrations();
-    } catch (error) {
-      console.error("Error updating payment:", error);
-      toast({
-        title: "Error",
-        description: "Failed to update payment status.",
-        variant: "destructive",
-      });
-    }
-  };
-
   const handlePageChange = (newPage: number) => {
     if (newPage === currentPage) return;
     
@@ -405,20 +389,18 @@ export default function DashboardPage() {
       "Posisyon (Organisasyon)",
       "Ilang Beses",
       "Mga Inaasahan",
-      "Ambag Cash",
       "Ambag Rice",
       "Ambag In-Kinds",
       "Plato",
       "Kutsara",
       "Baso",
       "Beddings",
-      "Payment Status",
     ];
 
     // Convert registrations to CSV rows
     const rows = allRegistrations.map((reg) => [
       reg.pangalan,
-      reg.email,
+      reg.email || "",
       reg.palayaw,
       reg.kaarawan,
       reg.edad,
@@ -434,14 +416,12 @@ export default function DashboardPage() {
       reg.posisyonOrganisasyon || "",
       reg.ilangBeses,
       reg.mgaInaasahan,
-      reg.ambagCash || "",
       reg.ambagRice || "",
       reg.ambagInKinds || "",
       reg.plato === "true" ? "Yes" : "No",
       reg.kutsara === "true" ? "Yes" : "No",
       reg.baso === "true" ? "Yes" : "No",
       reg.beddings === "true" ? "Yes" : "No",
-      reg.paymentStatus === "paid" ? "Paid" : "Unpaid",
     ]);
 
     // Combine headers and rows
@@ -507,6 +487,12 @@ export default function DashboardPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline">
+            <Link href={`/dashboard/contributions?year=${selectedYear}`}>
+              <Coins className="h-4 w-4 mr-2" />
+              Manage Contributions
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
             <Link href={`/dashboard/families?year=${selectedYear}`}>
               <Users className="h-4 w-4 mr-2" />
               Create Families
@@ -525,23 +511,13 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-4 mb-6">
+      <div className="grid gap-4 md:grid-cols-3 mb-6">
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium">Total Registrations</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalItems}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">Paid</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-primary">
-              {allRegistrations.filter(r => r.paymentStatus === "paid").length}
-            </div>
           </CardContent>
         </Card>
         <Card>
@@ -684,7 +660,6 @@ export default function DashboardPage() {
                       <th className="text-left p-2">Contact</th>
                       <th className="text-left p-2">Local Church</th>
                       <th className="text-left p-2">Kasapian</th>
-                      <th className="text-left p-2">Payment</th>
                       <th className="text-left p-2">Ambag</th>
                       <th className="text-left p-2">Actions</th>
                     </tr>
@@ -693,7 +668,7 @@ export default function DashboardPage() {
                     {finalDisplayedRegistrations.map((reg) => (
                       <tr key={reg.id} className="border-b hover:bg-muted/50">
                         <td className="p-2">{reg.pangalan}</td>
-                        <td className="p-2">{reg.email}</td>
+                        <td className="p-2">{reg.email || "—"}</td>
                         <td className="p-2">{reg.palayaw}</td>
                         <td className="p-2">{reg.edad}</td>
                         <td className="p-2">{reg.contactNumber}</td>
@@ -708,17 +683,7 @@ export default function DashboardPage() {
                           </span>
                         </td>
                         <td className="p-2">
-                          <Button
-                            size="sm"
-                            variant={reg.paymentStatus === "paid" ? "default" : "outline"}
-                            onClick={() => handleTogglePayment(reg.id, reg.paymentStatus)}
-                          >
-                            {reg.paymentStatus === "paid" ? "Paid" : "Unpaid"}
-                          </Button>
-                        </td>
-                        <td className="p-2">
                           <div className="text-xs">
-                            {reg.ambagCash && <div>Reg: ₱{reg.ambagCash}</div>}
                             {reg.ambagRice && <div>Bigas: {reg.ambagRice}kg</div>}
                             {reg.ambagInKinds && <div className="text-muted-foreground">{reg.ambagInKinds}</div>}
                           </div>
@@ -856,7 +821,7 @@ export default function DashboardPage() {
                 <h3 className="font-semibold text-lg mb-3">Personal Information</h3>
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div><span className="font-medium">Pangalan:</span> {viewingRegistration.pangalan}</div>
-                  <div><span className="font-medium">Email:</span> {viewingRegistration.email}</div>
+                  <div><span className="font-medium">Email:</span> {viewingRegistration.email || "N/A"}</div>
                   <div><span className="font-medium">Palayaw:</span> {viewingRegistration.palayaw}</div>
                   <div><span className="font-medium">Kaarawan:</span> {viewingRegistration.kaarawan}</div>
                   <div><span className="font-medium">Edad:</span> {viewingRegistration.edad}</div>
@@ -884,23 +849,12 @@ export default function DashboardPage() {
                 <div className="space-y-2 text-sm">
                   <div><span className="font-medium">Ilang Beses:</span> {viewingRegistration.ilangBeses}</div>
                   <div><span className="font-medium">Mga Inaasahan:</span> {viewingRegistration.mgaInaasahan}</div>
-                  <div>
-                    <span className="font-medium">Payment Status:</span>{" "}
-                    <span className={`px-2 py-1 rounded text-xs ${
-                      viewingRegistration.paymentStatus === "paid"
-                        ? "bg-primary/10 text-primary"
-                        : "bg-accent/20 text-accent-foreground"
-                    }`}>
-                      {viewingRegistration.paymentStatus === "paid" ? "Paid" : "Unpaid"}
-                    </span>
-                  </div>
                 </div>
               </div>
 
               <div>
                 <h3 className="font-semibold text-lg mb-3">Ambag (Contribution)</h3>
-                <div className="grid grid-cols-3 gap-3 text-sm">
-                  <div><span className="font-medium">Cash:</span> {viewingRegistration.ambagCash ? `₱${viewingRegistration.ambagCash}` : "N/A"}</div>
+                <div className="grid grid-cols-2 gap-3 text-sm">
                   <div><span className="font-medium">Rice:</span> {viewingRegistration.ambagRice ? `${viewingRegistration.ambagRice} kg` : "N/A"}</div>
                   <div className="col-span-3"><span className="font-medium">In-Kinds:</span> {viewingRegistration.ambagInKinds || "N/A"}</div>
                 </div>

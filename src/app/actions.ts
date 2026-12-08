@@ -8,7 +8,7 @@ import {
   getRegistrationCollectionName,
   type RegistrationYear,
 } from "@/lib/registration-collections";
-import { ATTENDANCE_COUNT_OPTIONS } from "@/lib/registration-options";
+import { ATTENDANCE_COUNT_OPTIONS, CHURCH_OPTIONS } from "@/lib/registration-options";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address."),
@@ -17,7 +17,7 @@ const loginSchema = z.object({
 
 const registrationSchema = z.object({
   pangalan: z.string().min(2, "Kinakailangan ang buong pangalan."),
-  email: z.string().email("Kinakailangan ang valid na email address."),
+  email: z.string().email("Kinakailangan ang valid na email address.").optional().or(z.literal("")),
   palayaw: z.string().min(2, "Kinakailangan ang palayaw."),
   kaarawan: z.string().min(1, "Kinakailangan ang kaarawan."),
   edad: z.string().min(1, "Kinakailangan ang edad."),
@@ -27,7 +27,9 @@ const registrationSchema = z.object({
   inabot: z.string().min(2, "Kinakailangan ang inabot na pag-aaral."),
   tatay: z.string().min(2, "Kinakailangan ang pangalan ng tatay."),
   nanay: z.string().min(2, "Kinakailangan ang pangalan ng nanay."),
-  localChurch: z.string().min(2, "Kinakailangan ang lokal na simbahan."),
+  localChurch: z.enum(CHURCH_OPTIONS, {
+    required_error: "Kailangan mong pumili ng lokal na simbahan.",
+  }),
   kasapian: z.enum(["Baptized", "Professing"]),
   posisyonIglesya: z.string().optional(),
   posisyonOrganisasyon: z.string().optional(),
@@ -35,13 +37,6 @@ const registrationSchema = z.object({
     required_error: "Kinakailangan ang sagot kung ilang beses nang nakadalo.",
   }),
   mgaInaasahan: z.string().min(5, "Kinakailangan ang iyong mga inaasahan."),
-  ambagCash: z.string().optional(),
-  ambagRice: z.string().optional(),
-  ambagInKinds: z.string().optional(),
-  plato: z.string().optional(),
-  kutsara: z.string().optional(),
-  baso: z.string().optional(),
-  beddings: z.string().optional(),
 });
 
 type State = {
@@ -126,13 +121,6 @@ export async function registerForInstitute(
     posisyonOrganisasyon: formData.get("posisyonOrganisasyon"),
     ilangBeses: formData.get("ilangBeses"),
     mgaInaasahan: formData.get("mgaInaasahan"),
-    ambagCash: formData.get("ambagCash"),
-    ambagRice: formData.get("ambagRice"),
-    ambagInKinds: formData.get("ambagInKinds"),
-    plato: formData.get("plato"),
-    kutsara: formData.get("kutsara"),
-    baso: formData.get("baso"),
-    beddings: formData.get("beddings"),
   });
 
   if (!validatedFields.success) {
