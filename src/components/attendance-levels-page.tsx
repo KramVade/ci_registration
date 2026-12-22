@@ -13,7 +13,7 @@ import {
   setDoc,
   writeBatch,
 } from "firebase/firestore";
-import { ArrowLeft, Download, Layers, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, Download, FileText, Layers, Plus, Save, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/select";
 import { useAuth } from "@/lib/auth-context";
 import { db } from "@/lib/firebase";
+import { exportFamilyListsToWord } from "@/lib/export-word";
 import {
   getRegistrationCollectionName,
   type RegistrationYear,
@@ -97,6 +98,7 @@ export function AttendanceLevelsPage({ year }: AttendanceLevelsPageProps) {
   const [upperBounds, setUpperBounds] = useState(DEFAULT_UPPER_BOUNDS);
   const [loadingData, setLoadingData] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [exportingWord, setExportingWord] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -239,6 +241,38 @@ export function AttendanceLevelsPage({ year }: AttendanceLevelsPageProps) {
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
+
+  const exportLevelsToWord = async () => {
+    const lists = levelGroups
+      .map(({ level, members }) => ({
+        title: `Level ${level}`,
+        names: members
+          .map((member) => member.pangalan.trim())
+          .filter(Boolean)
+          .sort((first, second) => first.localeCompare(second, "fil")),
+      }))
+      .filter((level) => level.names.length > 0);
+
+    if (lists.length === 0) {
+      setError("There are no assigned names to export.");
+      return;
+    }
+
+    setExportingWord(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      await exportFamilyListsToWord(
+        lists,
+        `levels_${year}_${new Date().toISOString().slice(0, 10)}.docx`
+      );
+    } catch (exportError) {
+      console.error("Error exporting levels to Word:", exportError);
+      setError("Could not export the level list to Word.");
+    } finally {
+      setExportingWord(false);
+    }
   };
 
   const saveLevels = async () => {
@@ -404,6 +438,15 @@ export function AttendanceLevelsPage({ year }: AttendanceLevelsPageProps) {
             >
               <Download className="mr-2 h-4 w-4" />
               Export as CSV
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={exportLevelsToWord}
+              disabled={loadingData || saving || exportingWord || attendees.length === 0}
+            >
+              <FileText className="mr-2 h-4 w-4" />
+              {exportingWord ? "Exporting..." : "Export as Word"}
             </Button>
           </div>
 

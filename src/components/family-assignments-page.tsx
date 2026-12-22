@@ -4,13 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { collection, doc, getDocs, query, writeBatch } from "firebase/firestore";
-import { ArrowLeft, Download, Shuffle } from "lucide-react";
+import { ArrowLeft, Download, FileText, Shuffle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth-context";
 import { db } from "@/lib/firebase";
+import { exportFamilyListsToWord } from "@/lib/export-word";
 import {
   getRegistrationCollectionName,
   type RegistrationYear,
@@ -52,6 +53,7 @@ export function FamilyAssignmentsPage({ year }: FamilyAssignmentsPageProps) {
   const [familyCount, setFamilyCount] = useState("1");
   const [loadingData, setLoadingData] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [exportingWord, setExportingWord] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadAttendees = useCallback(async (showLoading = true) => {
@@ -189,6 +191,39 @@ export function FamilyAssignmentsPage({ year }: FamilyAssignmentsPageProps) {
     URL.revokeObjectURL(url);
   };
 
+  const exportFamiliesToWord = async () => {
+    if (!allAssigned) return;
+
+    const lists = families
+      .map(([familyNumber, members]) => ({
+        title: `Family ${familyNumber}`,
+        names: members
+          .map((member) => member.pangalan.trim())
+          .filter(Boolean)
+          .sort((first, second) => first.localeCompare(second, "fil")),
+      }))
+      .filter((family) => family.names.length > 0);
+
+    if (lists.length === 0) {
+      setError("There are no names to export.");
+      return;
+    }
+
+    setExportingWord(true);
+    setError(null);
+    try {
+      await exportFamilyListsToWord(
+        lists,
+        `families_${year}_${new Date().toISOString().slice(0, 10)}.docx`
+      );
+    } catch (exportError) {
+      console.error("Error exporting families to Word:", exportError);
+      setError("Could not export the family list to Word.");
+    } finally {
+      setExportingWord(false);
+    }
+  };
+
   if (loading || !user) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
@@ -239,6 +274,14 @@ export function FamilyAssignmentsPage({ year }: FamilyAssignmentsPageProps) {
             <Button onClick={exportFamilies} variant="outline" disabled={!allAssigned || saving}>
               <Download className="mr-2 h-4 w-4" />
               Export as CSV
+            </Button>
+            <Button
+              onClick={exportFamiliesToWord}
+              variant="outline"
+              disabled={!allAssigned || saving || exportingWord}
+            >
+              <FileText className="mr-2 h-4 w-4" />
+              {exportingWord ? "Exporting..." : "Export as Word"}
             </Button>
           </div>
 

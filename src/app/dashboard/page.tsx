@@ -13,8 +13,9 @@ import {
   getRegistrationCollectionName,
   type RegistrationYear,
 } from "@/lib/registration-collections";
+import { exportNameListsToWord } from "@/lib/export-word";
 import { EditRegistrationDialog } from "@/components/edit-registration-dialog";
-import { Pencil, Trash2, Eye, Download, ChevronLeft, ChevronRight, Search, X, Users, Layers, Coins } from "lucide-react";
+import { Pencil, Trash2, Eye, Download, FileText, ChevronLeft, ChevronRight, Search, X, Users, Layers, Coins } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -81,6 +82,8 @@ export default function DashboardPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [viewingRegistration, setViewingRegistration] = useState<Registration | null>(null);
   
+  const [exportingWord, setExportingWord] = useState(false);
+
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -452,6 +455,45 @@ export default function DashboardPage() {
     });
   };
 
+  const exportToWord = async () => {
+    const names = allRegistrations
+      .map((reg) => reg.pangalan?.trim())
+      .filter((name): name is string => !!name)
+      .sort((a, b) => a.localeCompare(b, "fil"));
+
+    if (names.length === 0) {
+      toast({
+        title: "No Data",
+        description: "There are no registrations to export.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setExportingWord(true);
+    try {
+      await exportNameListsToWord(
+        [{ title: `Registrations ${selectedYear}`, names }],
+        `registrations_${selectedYear}_${new Date().toISOString().split("T")[0]}.docx`,
+        "/Letterhead/header.png",
+        "/Letterhead/footer.png"
+      );
+      toast({
+        title: "Success",
+        description: "Registrations exported to Word successfully!",
+      });
+    } catch (error) {
+      console.error("Error exporting to Word:", error);
+      toast({
+        title: "Error",
+        description: "Failed to export to Word.",
+        variant: "destructive",
+      });
+    } finally {
+      setExportingWord(false);
+    }
+  };
+
   // Calculate pagination info
   const displayedRegistrations = isSearching ? filteredRegistrations : registrations;
   const displayedTotal = isSearching ? filteredRegistrations.length : totalItems;
@@ -507,6 +549,10 @@ export default function DashboardPage() {
           <Button onClick={exportToCSV} variant="outline">
             <Download className="h-4 w-4 mr-2" />
             Export to CSV
+          </Button>
+          <Button onClick={exportToWord} variant="outline" disabled={exportingWord}>
+            <FileText className="h-4 w-4 mr-2" />
+            {exportingWord ? "Exporting..." : "Export to Word"}
           </Button>
         </div>
       </div>
