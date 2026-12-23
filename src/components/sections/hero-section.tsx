@@ -15,7 +15,7 @@ export function HeroSection() {
         <h1 className="text-xl font-bold text-primary-foreground sm:text-2xl md:text-3xl">
           Christmas Institute 2026
         </h1>
-        <div className="font-boxtoon saligan-title flex items-center justify-center text-[clamp(6rem,18vw,10rem)] leading-none">
+        <div className="font-boxtoon saligan-title flex max-w-full items-center justify-center text-[clamp(3.5rem,18vw,10rem)] leading-none">
           <span>S</span>
           <span>A</span>
           <span>L</span>

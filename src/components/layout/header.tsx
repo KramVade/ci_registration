@@ -20,7 +20,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b-2 border-border/40 bg-background/98 backdrop-blur-md shadow-sm">
       <div className="container flex h-24 md:h-28 items-center px-4 md:px-6">
-        <Link href="/" className="mr-4 md:mr-8 flex items-center space-x-2 md:space-x-3 group flex-shrink-0">
+        <Link href="/" className="mr-2 md:mr-8 flex min-w-0 items-center space-x-2 md:space-x-3 group">
           <div className="relative flex-shrink-0">
             <Image 
               src={logo} 
@@ -30,7 +30,7 @@ export function Header() {
               className="h-10 w-10 md:h-14 md:w-14 object-contain transition-transform group-hover:scale-105" 
             />
           </div>
-          <div className="flex flex-col min-w-0">
+          <div className="flex min-w-0 flex-1 flex-col">
             <span className="font-headline text-base md:text-2xl font-bold leading-tight">
               United Methodist Youth Fellowship
             </span>
